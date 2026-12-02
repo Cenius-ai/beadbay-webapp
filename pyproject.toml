@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beadbay"
+version = "1.0.0"
+description = "Seed-bead color inventory, pattern row progress and thread length estimation."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+beadbay = "beadbay:main"
+
+[tool.setuptools]
+py-modules = ["beadbay"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
