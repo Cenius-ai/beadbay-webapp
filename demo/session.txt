@@ -1,0 +1,194 @@
+BeadBay demo — inventory, pattern progress, thread estimate
+──────────────────────────────────────────────
+store for this run: .demo/store.json (throwaway, recreated each time)
+
+1. Seed bead inventory
+──────────────────────────────────────────────
+
+$ python3 beadbay.py --store .demo/store.json inventory list
+No colors yet — add one with: inventory add 'Red' --count 100
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json inventory add Red --count 100
+Added Red — no code, count 100.
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json inventory add 'Matte Black' --code MB-01 --count 220
+Added Matte Black — code MB-01, count 220.
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json inventory add Teal --code TL-07 --count 40
+Added Teal — code TL-07, count 40.
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json inventory list
+NAME         CODE   COUNT
+─────────────────────────
+Matte Black  MB-01    220
+Red                   100
+Teal         TL-07     40
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json inventory adjust 'Matte Black' --delta 30
+Matte Black: 220 -> 250
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json inventory add red --count 5
+beadbay.py: Red is already in the inventory (count 100) — use 'inventory adjust' to change it.
+exit 1
+
+$ python3 beadbay.py --store .demo/store.json inventory adjust Red --delta -300
+beadbay.py: That would take Red below zero: a delta of -300 on 100 gives -200; the count is still 100.
+exit 1
+
+$ python3 beadbay.py --store .demo/store.json inventory add Gold --count abc
+beadbay.py: The count must be a whole number (got 'abc').
+exit 2
+
+$ python3 beadbay.py --store .demo/store.json inventory remove Teal
+Removed Teal (count 40).
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json inventory list
+NAME         CODE   COUNT
+─────────────────────────
+Matte Black  MB-01    250
+Red                   100
+exit 0
+
+
+2. Pattern row progress
+──────────────────────────────────────────────
+
+$ python3 beadbay.py --store .demo/store.json pattern list
+No patterns yet — start one with: pattern start 'Scarf' --rows 40
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern start Scarf --rows 40
+Started Scarf — row 0 of 40 (0%)
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern start Belt --rows 12
+Started Belt — row 0 of 12 (0%)
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern list
+Scarf — row 0 of 40 (0%)
+Belt — row 0 of 12 (0%)
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern done Scarf
+Scarf — row 1 of 40 (2%)
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern done Scarf
+Scarf — row 2 of 40 (5%)
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern done Nope
+beadbay.py: The pattern 'Nope' is unknown. Known patterns: Scarf, Belt.
+exit 1
+
+$ python3 beadbay.py --store .demo/store.json pattern start Coaster --rows 2
+Started Coaster — row 0 of 2 (0%)
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern done Coaster
+Coaster — row 1 of 2 (50%)
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern done Coaster
+Coaster — row 2 of 2 (100%)
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json pattern done Coaster
+beadbay.py: Coaster is already complete (row 2 of 2, 100%) — nothing to advance.
+exit 1
+
+$ python3 beadbay.py --store .demo/store.json pattern list
+Scarf — row 2 of 40 (5%)
+Belt — row 0 of 12 (0%)
+Coaster — row 2 of 2 (100%) ✓ complete
+exit 0
+
+
+3. Thread length estimator
+──────────────────────────────────────────────
+
+$ python3 beadbay.py --store .demo/store.json thread estimate
+Thread length estimator
+──────────────────────────────────────────────
+formula  : thread_cm = beads × per-bead × (1 + waste / 100)
+defaults : --per-bead 1.0 cm, --waste 0%
+example  : python3 beadbay.py thread estimate --beads 40 --per-bead 1.0 --waste 10
+           → 44.0 cm of thread for 40 beads
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json thread estimate --beads 40
+Thread estimate for 40 beads
+──────────────────────────────────────────────
+formula : thread_cm = beads × per-bead × (1 + waste / 100)
+values  : 40 × 1.0 cm × (1 + 0 / 100)
+result  : 40.0 cm
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json thread estimate --beads 120 --per-bead 0.6 --waste 15
+Thread estimate for 120 beads
+──────────────────────────────────────────────
+formula : thread_cm = beads × per-bead × (1 + waste / 100)
+values  : 120 × 0.6 cm × (1 + 15 / 100)
+result  : 82.8 cm
+exit 0
+
+$ python3 beadbay.py --store .demo/store.json thread estimate --beads 0
+beadbay.py: The bead count must be greater than zero.
+exit 2
+
+$ python3 beadbay.py --store .demo/store.json thread estimate --beads 40 --waste -1
+beadbay.py: The waste percentage cannot be negative (got -1).
+exit 2
+
+
+4. The store is plain, readable JSON
+──────────────────────────────────────────────
+
+$ cat .demo/store.json
+{
+  "version": 1,
+  "colors": [
+    {
+      "name": "Red",
+      "code": "",
+      "count": 100,
+      "updated_at": "<when it last changed>"
+    },
+    {
+      "name": "Matte Black",
+      "code": "MB-01",
+      "count": 250,
+      "updated_at": "<when it last changed>"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "Scarf",
+      "total_rows": 40,
+      "done_rows": 2,
+      "updated_at": "<when it last changed>"
+    },
+    {
+      "name": "Belt",
+      "total_rows": 12,
+      "done_rows": 0,
+      "updated_at": "<when it last changed>"
+    },
+    {
+      "name": "Coaster",
+      "total_rows": 2,
+      "done_rows": 2,
+      "updated_at": "<when it last changed>"
+    }
+  ]
+}
+
+Done. Every run above was local, offline and non-interactive.
